@@ -3342,15 +3342,44 @@ button:active{transform:scale(.97)}
     }
   }
 
+  const sampleSpendTypes=[
+    {name:'Coffee shop',icon:'☕',min:3.20,max:8.90},
+    {name:'Cinema',icon:'🎬',min:9.50,max:24.00},
+    {name:'Corner shop',icon:'🛍️',min:2.00,max:18.50},
+    {name:'Supermarket',icon:'🛒',min:8.00,max:65.00},
+    {name:'Restaurant',icon:'🍽️',min:12.00,max:58.00},
+    {name:'Bus / travel',icon:'🚌',min:2.00,max:12.00},
+    {name:'Cash machine withdrawal',icon:'🏧',min:20.00,max:80.00},
+    {name:'Takeaway',icon:'🥡',min:7.00,max:28.00},
+    {name:'Pharmacy',icon:'＋',min:3.00,max:22.00}
+  ];
+  function addSampleSpend(){
+    const available=currentDemoBalance();
+    if(available<2)return;
+    const choice=sampleSpendTypes[Math.floor(Math.random()*sampleSpendTypes.length)];
+    const amount=Math.min(available,Math.round((choice.min+Math.random()*(choice.max-choice.min))*100)/100);
+    activity.unshift({
+      id:'SAMPLE-'+Date.now()+'-'+Math.floor(Math.random()*10000),
+      type:'Simulated card activity',description:choice.name+' · '+choice.icon,
+      recipient:choice.name,amount,reference:'SAMPLE',paymentRef:'SIMULATED',
+      date:new Date(Date.now()-Math.floor(Math.random()*45*86400000)).toISOString(),
+      status:'SIMULATED · SAMPLE',isSimulated:true
+    });
+    save();
+    if(accounts[0])accounts[0].balance=currentDemoBalance().toFixed(2);
+    if(typeof persistDashboardState==='function')persistDashboardState(openingDemoBalance);
+    if(typeof renderAccounts==='function')renderAccounts();
+  }
   function addActivity(item){
     activity.unshift(item);
     save();
-    // Keep the editable wallet/account display aligned with the shared demo ledger.
     if(accounts[0])accounts[0].balance=currentDemoBalance().toFixed(2);
     if(typeof persistDashboardState==='function')persistDashboardState(openingDemoBalance);
     if(typeof renderAccounts==='function')renderAccounts();
     notify(item.type==='Transfer'?'Transfer confirmation':'Payment confirmation',
       item.description+' · '+money(item.amount),money(item.amount));
+    const completedPayments=activity.filter(entry=>!entry.isSimulated&&entry.status==='Completed').length;
+    if(completedPayments>0&&completedPayments%2===0)addSampleSpend();
   }
 
   const screen=document.createElement('section');
@@ -3751,15 +3780,14 @@ button:active{transform:scale(.97)}
         <span style="min-width:0;flex:1">
           <strong>${escapeHTML(item.description)}</strong>
           <small>${new Date(item.date).toLocaleString('en-GB')} · ${escapeHTML(item.status)}</small>
-          <small>${escapeHTML(item.id)}</small>
-          <button class="premium-link" data-receipt="${escapeHTML(item.id)}" style="margin-top:7px">View payment confirmation　›</button>
+          ${item.isSimulated?'<small style="display:inline-block;margin-top:5px;padding:4px 7px;border-radius:5px;background:#fff2d8;color:#805000;font-weight:800;letter-spacing:.3px">SIMULATED SAMPLE · NOT A REAL TRANSACTION</small>':`<small>${escapeHTML(item.id)}</small><button class="premium-link" data-receipt="${escapeHTML(item.id)}" style="margin-top:7px">View payment confirmation　›</button>`}
         </span>
         <span class="right"><strong>−${money(item.amount)}</strong></span>
       </div>`).join('');
     openPage('transactions',`
       ${header('Recent transactions & payment history')}
       <div class="premium-card">
-        <span class="premium-badge">PAYMENT ACTIVITY</span>
+        <span class="premium-badge">DEMO PAYMENT ACTIVITY</span><div class="premium-notice">This is a demo ledger. Generated merchant and cash-machine entries are simulated sample activity, not real transactions.</div>
         ${rows||'<div class="premium-empty">No payments yet.<br>Complete a payment to see it here.</div>'}
       </div>
       <button class="premium-primary" data-page="payments">Make another payment</button>
@@ -3769,7 +3797,7 @@ button:active{transform:scale(.97)}
 
   function receipt(id){
     const item=activity.find(x=>x.id===id);
-    if(!item)return transactions();
+    if(!item||item.isSimulated)return transactions();
     const balance=ledger().find(x=>x.id===id)?.runningBalance ?? openingDemoBalance;
     openPage('receipt',`
       ${header('Payment confirmation')}
