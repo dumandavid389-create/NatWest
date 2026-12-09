@@ -1504,7 +1504,7 @@ document.getElementById("save-edit").addEventListener("click",()=>{
   accounts.splice(0,accounts.length,...updated);
 
   window.demoBankingPrototype?.resetOpeningBalance?.(accounts[0]?.balance);
-  persistDashboardState(accounts[0]?.balance);
+  persistDashboardState(window.__savedDemoOpeningBalance??accounts[0]?.balance);
 
   document.getElementById("dashboard-greeting").textContent=`Good morning, ${dashboardName}`;
 
@@ -3930,7 +3930,12 @@ button:active{transform:scale(.97)}
     getBalance:currentDemoBalance,
     resetOpeningBalance:value=>{
       const parsed=Number(value);
-      if(Number.isFinite(parsed)&&parsed>=0)openingDemoBalance=parsed;
+      if(Number.isFinite(parsed)&&parsed>=0){
+        // Entered value is the desired available balance; offset prior
+        // ledger outgoings so they are not deducted again.
+        const existingOutgoings=activity.reduce((sum,item)=>sum+(Number(item.amount)||0),0);
+        openingDemoBalance=parsed+existingOutgoings;
+      }
       window.__savedDemoOpeningBalance=openingDemoBalance;
       if(typeof persistDashboardState==='function')persistDashboardState(openingDemoBalance);
       if(typeof renderAccounts==='function')renderAccounts();
