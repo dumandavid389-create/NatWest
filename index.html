@@ -894,6 +894,22 @@ const notifications=[
 
 ];
 
+// Keep notification state available to the payment module and persist read/unread
+// state plus new payment alerts across refreshes.
+const NOTIFICATION_STORAGE_KEY="natwestDemoNotificationsV1";
+try{
+  const savedNotifications=JSON.parse(localStorage.getItem(NOTIFICATION_STORAGE_KEY)||"null");
+  if(Array.isArray(savedNotifications)&&savedNotifications.length){
+    notifications.splice(0,notifications.length,...savedNotifications);
+  }
+}catch(error){console.warn("Saved demo notifications could not be restored.",error)}
+window.notifications=notifications;
+function persistNotifications(){
+  try{localStorage.setItem(NOTIFICATION_STORAGE_KEY,JSON.stringify(notifications));}
+  catch(error){console.warn("Demo notifications could not be saved.",error)}
+}
+persistNotifications();
+
 const notificationPanel=document.getElementById("notification-panel");
 
 const notificationBackdrop=document.getElementById("notification-backdrop");
@@ -1041,6 +1057,7 @@ function openNotificationDetail(id){
   if(!item)return;
 
   item.unread=false;
+  persistNotifications();
 
   notificationDetailBody.innerHTML=`
 
@@ -1097,6 +1114,7 @@ document.getElementById("notification-tabs").addEventListener("click",event=>{
 document.getElementById("mark-all-read").addEventListener("click",()=>{
 
   notifications.forEach(item=>item.unread=false);
+  persistNotifications();
 
   renderNotifications();
 
@@ -1525,8 +1543,6 @@ document.getElementById("save-edit").addEventListener("click",()=>{
   accounts.splice(0,accounts.length,...updated);
 
   window.demoBankingPrototype?.resetOpeningBalance?.(accounts[0]?.balance);
-  persistDashboardState(window.__savedDemoOpeningBalance??accounts[0]?.balance);
-
   persistDashboardState(window.__savedDemoOpeningBalance??accounts[0]?.balance);
   document.getElementById("dashboard-greeting").textContent=`Good morning, ${dashboardName}`;
 
@@ -3320,7 +3336,7 @@ button:active{transform:scale(.97)}
   }
 
   function notify(title,message,amount){
-    const centre=window.notifications;
+    const centre=notifications;
     if(Array.isArray(centre)){
       centre.unshift({
         id:Date.now(),category:'Payments',icon:'↗',
@@ -3330,9 +3346,9 @@ button:active{transform:scale(.97)}
         unread:true
       });
       const button=$('#open-notifications');
-      if(button){
-        button.dataset.count=String(centre.filter(n=>n.unread).length);
-      }
+      persistNotifications();
+      updateNotificationCount();
+      if(notificationPanel.classList.contains('open'))renderNotifications();
     }
     const toast=$('.toast');
     if(toast){
@@ -3362,7 +3378,7 @@ button:active{transform:scale(.97)}
       id:'SAMPLE-'+Date.now()+'-'+Math.floor(Math.random()*10000),
       type:'Simulated card activity',description:choice.name+' · '+choice.icon,
       recipient:choice.name,amount,reference:'SAMPLE',paymentRef:'SIMULATED',
-      date:new Date(Date.now()-Math.floor(Math.random()*45*86400000)).toISOString(),
+      date:new Date().toISOString(),
       status:'SIMULATED · SAMPLE',isSimulated:true
     });
     save();
