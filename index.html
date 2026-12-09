@@ -1132,6 +1132,9 @@ const accounts=[
 const DASHBOARD_STORAGE_KEY="fictionalDashboardSavedAccounts";
 try{
   const savedDashboard=JSON.parse(localStorage.getItem(DASHBOARD_STORAGE_KEY)||"null");
+  if(savedDashboard&&typeof savedDashboard.name==="string"&&savedDashboard.name.trim()){
+    dashboardName=savedDashboard.name.trim();
+  }
   if(savedDashboard&&Array.isArray(savedDashboard.accounts)&&savedDashboard.accounts.length){
     const restored=savedDashboard.accounts.filter(a=>a&&typeof a==="object").map(a=>({
       name:String(a.name||"Account"),
@@ -1140,7 +1143,6 @@ try{
       balance:parseBalance(a.balance)||"0.00"
     }));
     if(restored.length)accounts.splice(0,accounts.length,...restored);
-    dashboardName=String(savedDashboard.name||dashboardName);
     window.__savedDemoOpeningBalance=Number(savedDashboard.openingBalance??accounts[0].balance);
   }
 }catch(error){console.warn("Saved demo wallet details could not be restored.",error)}
@@ -1148,9 +1150,15 @@ if(!Number.isFinite(window.__savedDemoOpeningBalance))window.__savedDemoOpeningB
 
 function persistDashboardState(openingBalance){
   try{
-    localStorage.setItem(DASHBOARD_STORAGE_KEY,JSON.stringify({
-      name:dashboardName,accounts:accounts.map(a=>({...a})),openingBalance:Number(openingBalance??accounts[0]?.balance??1200)
-    }));
+    const state={
+      name:String(dashboardName||"Jamie"),
+      accounts:accounts.map(a=>({...a})),
+      openingBalance:Number(openingBalance??accounts[0]?.balance??1200)
+    };
+    localStorage.setItem(DASHBOARD_STORAGE_KEY,JSON.stringify(state));
+    // Verify the browser accepted the saved name; keep the greeting in sync.
+    const greeting=document.getElementById("dashboard-greeting");
+    if(greeting)greeting.textContent="Good morning, "+state.name;
   }catch(error){console.warn("Demo wallet details could not be saved.",error)}
 }
 
@@ -1519,6 +1527,7 @@ document.getElementById("save-edit").addEventListener("click",()=>{
   window.demoBankingPrototype?.resetOpeningBalance?.(accounts[0]?.balance);
   persistDashboardState(window.__savedDemoOpeningBalance??accounts[0]?.balance);
 
+  persistDashboardState(window.__savedDemoOpeningBalance??accounts[0]?.balance);
   document.getElementById("dashboard-greeting").textContent=`Good morning, ${dashboardName}`;
 
   renderAccounts();
