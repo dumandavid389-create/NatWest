@@ -762,7 +762,7 @@ footer{padding:15px 20px 110px;text-align:center;font-size:10px;color:var(--mute
 
 </nav>
 
-<footer>Demo prototype · Not an official NatWest service. No real accounts or payments are connected.</footer>
+<footer>Preview · Independent concept. No real accounts or payments are connected.</footer>
 
 <div class="toast" role="status" aria-live="polite"></div>
 
@@ -866,7 +866,7 @@ const notifications=[
 
   {id:12,category:"Cards",icon:"▣",title:"Contactless payments",preview:"Learn about contactless payment safety.",message:"Contactless payments are a fast and secure way to pay.",date:"6 Nov · 13:45",unread:false},
 
-  {id:13,category:"Security",icon:"⌑",title:"Device safety",preview:"Keep your device software up to date.",message:"Install operating system and app updates to help protect your device. This is not a real security alert.",date:"5 Nov · 08:15",unread:false},
+  {id:13,category:"Security",icon:"⌑",title:"Device safety",preview:"Keep your device software up to date.",message:"Install operating system and app updates to help protect your device. Preview notification.",date:"5 Nov · 08:15",unread:false},
 
   {id:14,category:"Account",icon:"◉",title:"Account information",preview:"Your account information is available.",message:"Your account information is up to date.",date:"4 Nov · 17:25",unread:false},
 
@@ -3376,10 +3376,10 @@ button:active{transform:scale(.97)}
     const amount=Math.min(available,Math.round((choice.min+Math.random()*(choice.max-choice.min))*100)/100);
     activity.unshift({
       id:'SAMPLE-'+Date.now()+'-'+Math.floor(Math.random()*10000),
-      type:'Simulated card activity',description:choice.name+' · '+choice.icon,
+      type:'Preview card activity',description:choice.name+' · '+choice.icon,
       recipient:choice.name,amount,reference:'SAMPLE',paymentRef:'SIMULATED',
       date:new Date().toISOString(),
-      status:'SIMULATED · SAMPLE',isSimulated:true
+      status:'PREVIEW · GENERATED',isSimulated:true
     });
     save();
     if(accounts[0])accounts[0].balance=currentDemoBalance().toFixed(2);
@@ -3464,7 +3464,7 @@ button:active{transform:scale(.97)}
         ['▣','Edit accounts','Use the existing account editor']
       ])}
       <button class="premium-secondary" data-page="home">Return to home</button>
-      <p class="premium-muted" style="text-align:center">Demo prototype · No real profile or security settings are changed.</p>
+      <p class="premium-muted" style="text-align:center">Preview · Profile and security settings are not connected to a real account.</p>
     `);
   }
 
@@ -3512,7 +3512,7 @@ button:active{transform:scale(.97)}
       <div class="pay-field-card"><label for="payee-account">Account number</label><input id="payee-account" inputmode="numeric" maxlength="8" placeholder="8-digit account number" autocomplete="off"></div>
       <div class="pay-field-card"><label for="payee-sort">Sort code</label><input id="payee-sort" inputmode="numeric" maxlength="8" placeholder="00-00-00" autocomplete="off"></div>
       <div class="pay-field-card"><label for="payee-reference">Reference</label><input id="payee-reference" maxlength="18" placeholder="Enter a reference" autocomplete="off"></div>
-      <div class="premium-notice">SIMULATION ONLY. Use invented test details. This page does not connect to Confirmation of Payee, a bank, or any payment network.</div>
+      <div class="premium-notice">PREVIEW. Use invented details only. This page is not connected to Confirmation of Payee, a bank, or any payment network.</div>
       <button class="premium-primary pay-verify-button" data-action="verify-payee">Verify payee</button>
     `);
   }
@@ -3541,7 +3541,7 @@ button:active{transform:scale(.97)}
       <div class="premium-card">
         <div class="premium-muted">To · Payee</div>
         <h2 style="font-size:23px;margin:6px 0 18px">${escapeHTML(r.first)} ${escapeHTML(r.last)}</h2>
-        <div class="premium-notice">SIMULATED PAYEE · The details were not checked with a bank. Use invented test information only.</div>
+        <div class="premium-notice">PREVIEW PAYEE · These details have not been checked with a bank. Use invented information only.</div>
         <label class="premium-field" for="matched-payee-nickname">Payee nickname (optional)</label>
         <input class="premium-input" id="matched-payee-nickname" maxlength="35" placeholder="Optional">
         <label class="premium-field" for="matched-payee-reference">Reference</label>
@@ -3680,8 +3680,8 @@ button:active{transform:scale(.97)}
         <div class="premium-muted">To</div>
         <div style="font-size:22px;margin:5px 0">${escapeHTML(pending.recipient||pending.description)}</div>
         <div style="font-size:14px;font-weight:650">${escapeHTML(pending.reference||'DEMO')}</div>
-        ${pending.recipientAccount?`<div style="font-size:14px;font-weight:650;margin-top:5px">Demo account · ${escapeHTML(pending.recipientAccount)}</div><div style="font-size:14px;font-weight:650">Demo sort code · ${escapeHTML(pending.recipientSortCode||'')}</div>`:''}
-        <div class="premium-muted" style="margin-top:5px">${escapeHTML(pending.recipientType||'')} · Simulated payee details</div>
+        ${pending.recipientAccount?`<div style="font-size:14px;font-weight:650;margin-top:5px">Preview account · ${escapeHTML(pending.recipientAccount)}</div><div style="font-size:14px;font-weight:650">Preview sort code · ${escapeHTML(pending.recipientSortCode||'')}</div>`:''}
+        <div class="premium-muted" style="margin-top:5px">${escapeHTML(pending.recipientType||'')} · Preview payee details</div>
         <div style="height:1px;background:#e3e0e7;margin:18px 0"></div>
         <div class="premium-muted">Amount</div>
         <div class="premium-amount" style="text-align:left;margin:4px 0 18px">${money(amount)}</div>
@@ -3690,7 +3690,7 @@ button:active{transform:scale(.97)}
         <div class="premium-muted" style="margin-top:20px">Payment reference</div>
         <strong>${escapeHTML(pending.paymentRef||'DEMO')}</strong>
         <div class="premium-muted" style="margin-top:18px">Reason</div>
-        <strong>${escapeHTML(pending.reason||'Demo payment')}</strong>
+        <strong>${escapeHTML(pending.reason||'Preview payment')}</strong>
       </div>
       <div class="premium-card" style="text-align:center">
         <div class="premium-muted">Balance after payment</div>
@@ -3765,7 +3765,7 @@ button:active{transform:scale(.97)}
           <span>Status</span><strong>Completed</strong>
           <span>Balance after payment</span><strong>${money(currentDemoBalance())}</strong>
         </div>
-        <div class="premium-notice">SIMULATED PAYMENT · NO MONEY MOVED. This is not a bank receipt or proof of a real transfer.</div>
+        <div class="premium-notice">PREVIEW PAYMENT · NO MONEY MOVED. This is not a bank receipt or proof of a real transfer.</div>
         <button class="premium-primary" data-receipt="${item.id}">View full confirmation</button>
         <button class="premium-secondary" data-page="transactions">View payment history</button>
         <button class="premium-secondary" data-page="statements">View statement</button>
@@ -3796,14 +3796,14 @@ button:active{transform:scale(.97)}
         <span style="min-width:0;flex:1">
           <strong>${escapeHTML(item.description)}</strong>
           <small>${new Date(item.date).toLocaleString('en-GB')} · ${escapeHTML(item.status)}</small>
-          ${item.isSimulated?'<small style="display:inline-block;margin-top:5px;padding:4px 7px;border-radius:5px;background:#fff2d8;color:#805000;font-weight:800;letter-spacing:.3px">SIMULATED SAMPLE · NOT A REAL TRANSACTION</small>':`<small>${escapeHTML(item.id)}</small><button class="premium-link" data-receipt="${escapeHTML(item.id)}" style="margin-top:7px">View payment confirmation　›</button>`}
+          ${item.isSimulated?'<small style="display:inline-block;margin-top:5px;padding:4px 7px;border-radius:5px;background:#fff2d8;color:#805000;font-weight:800;letter-spacing:.3px">PREVIEW ACTIVITY · GENERATED EXAMPLE</small>':`<small>${escapeHTML(item.id)}</small><button class="premium-link" data-receipt="${escapeHTML(item.id)}" style="margin-top:7px">View payment confirmation　›</button>`}
         </span>
         <span class="right"><strong>−${money(item.amount)}</strong></span>
       </div>`).join('');
     openPage('transactions',`
       ${header('Recent transactions & payment history')}
       <div class="premium-card">
-        <span class="premium-badge">DEMO PAYMENT ACTIVITY</span><div class="premium-notice">This is a demo ledger. Generated merchant and cash-machine entries are simulated sample activity, not real transactions.</div>
+        <span class="premium-badge">PREVIEW PAYMENT ACTIVITY</span><div class="premium-notice">Preview ledger. Generated merchant and cash-machine entries are illustrative and are not real transactions.</div>
         ${rows||'<div class="premium-empty">No payments yet.<br>Complete a payment to see it here.</div>'}
       </div>
       <button class="premium-primary" data-page="payments">Make another payment</button>
@@ -3858,7 +3858,7 @@ button:active{transform:scale(.97)}
       ${header('Statements')}
       <article class="premium-statement">
         <div class="premium-statement-brand"><span class="premium-statement-mark">N</span><div><strong>NatWest</strong><small>Account statement</small></div></div>
-        <div class="premium-statement-watermark">SAMPLE · NOT OFFICIAL</div>
+        <div class="premium-statement-watermark">PREVIEW</div>
         <h2>Account activity statement</h2>
         <p class="premium-muted">Generated from payments recorded in this app.</p>
         <div class="premium-statement-summary">
@@ -3885,7 +3885,7 @@ button:active{transform:scale(.97)}
     const rows=entries.map(item=>`<tr><td>${new Date(item.date).toLocaleString('en-GB')}</td><td>${escapeHTML(item.description)}<br><small>${escapeHTML(item.id)}</small></td><td>−${money(item.amount)}</td><td>${money(item.runningBalance)}</td><td>${escapeHTML(item.status)}</td></tr>`).join('');
     const w=window.open('','_blank');
     if(!w){alert('Allow pop-ups to print your statement.');return;}
-    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>NatWest statement</title><style>body{font:14px Arial;padding:30px;color:#292832;max-width:1000px;margin:auto}h1{color:#351047}.brand{display:flex;align-items:center;gap:12px;color:#351047;font-weight:bold}.mark{background:#351047;color:#fff;padding:12px;border-radius:10px;font-size:22px}.watermark{margin:22px 0;padding:10px;text-align:center;border:1px dashed #8b6bb0;color:#4a087f;font-weight:bold;letter-spacing:1px}.summary{display:flex;gap:12px;margin:22px 0}.summary div{background:#f5f3f8;padding:14px;flex:1;border-radius:10px}.summary small,.summary strong{display:block;margin-bottom:6px}table{width:100%;border-collapse:collapse;margin-top:25px}td,th{padding:11px;border-bottom:1px solid #ddd;text-align:left}small,.note{color:#777}.note{margin-top:25px;padding:14px;background:#f5f3f8}</style></head><body><div class="brand"><span class="mark">N</span><span>NatWest<br><small>Account statement</small></span></div><div class="watermark">SAMPLE · NOT OFFICIAL · NOT A BANK STATEMENT</div><h1>Account activity statement</h1><div class="summary"><div><small>Opening balance</small><strong>${money(openingDemoBalance)}</strong></div><div><small>Payments out</small><strong>${money(total)}</strong></div><div><small>Closing balance</small><strong>${money(closing)}</strong></div></div><table><thead><tr><th>Date</th><th>Description / reference</th><th>Paid out</th><th>Balance</th><th>Status</th></tr></thead><tbody>${rows||'<tr><td colspan="5">No transactions recorded.</td></tr>'}</tbody></table><p class="note">Generated from your account activity in this app.</p><script>window.onload=()=>window.print()<\/script></body></html>`);
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>NatWest statement</title><style>body{font:14px Arial;padding:30px;color:#292832;max-width:1000px;margin:auto}h1{color:#351047}.brand{display:flex;align-items:center;gap:12px;color:#351047;font-weight:bold}.mark{background:#351047;color:#fff;padding:12px;border-radius:10px;font-size:22px}.watermark{margin:22px 0;padding:10px;text-align:center;border:1px dashed #8b6bb0;color:#4a087f;font-weight:bold;letter-spacing:1px}.summary{display:flex;gap:12px;margin:22px 0}.summary div{background:#f5f3f8;padding:14px;flex:1;border-radius:10px}.summary small,.summary strong{display:block;margin-bottom:6px}table{width:100%;border-collapse:collapse;margin-top:25px}td,th{padding:11px;border-bottom:1px solid #ddd;text-align:left}small,.note{color:#777}.note{margin-top:25px;padding:14px;background:#f5f3f8}</style></head><body><div class="brand"><span class="mark">N</span><span>NatWest<br><small>Account statement</small></span></div><div class="watermark">PREVIEW · NOT AN OFFICIAL BANK STATEMENT</div><h1>Account activity statement</h1><div class="summary"><div><small>Opening balance</small><strong>${money(openingDemoBalance)}</strong></div><div><small>Payments out</small><strong>${money(total)}</strong></div><div><small>Closing balance</small><strong>${money(closing)}</strong></div></div><table><thead><tr><th>Date</th><th>Description / reference</th><th>Paid out</th><th>Balance</th><th>Status</th></tr></thead><tbody>${rows||'<tr><td colspan="5">No transactions recorded.</td></tr>'}</tbody></table><p class="note">Generated from your account activity in this app.</p><script>window.onload=()=>window.print()<\/script></body></html>`);
     w.document.close();
   }
 
@@ -4193,12 +4193,12 @@ button:active{transform:scale(.97)}
     <h2 class="cora-section">We're here for you</h2>
     <div class="cora-help-row">♙ &nbsp; Help with money worries</div>
     <div class="cora-help-row">▤ &nbsp; Help with cards and payments</div>
-    <p class="cora-smallnote">Demo prototype · No real bank account or support service is connected.</p>
+    <p class="cora-smallnote">Preview · No real bank account or support service is connected.</p>
   </main>
   <div id="cora-chat" style="display:none;flex:1;min-height:0;flex-direction:column">
     <div class="cora-chatbar">Previous chats <span style="margin-left:auto">•••</span></div>
     <div class="cora-chatbody" id="cora-messages">
-      <div class="cora-privacy"><span>⚠️</span><div><b>Attention: Privacy notice</b>I keep a record of this conversation in this demo to show how chat history could work. Please don't enter passwords, PINs, card details or other sensitive information.</div></div>
+      <div class="cora-privacy"><span>⚠️</span><div><b>Attention: Privacy notice</b>I keep a record of this conversation in this preview to show how chat history could work. Please don't enter passwords, PINs, card details or other sensitive information.</div></div>
     </div>
     <form class="cora-compose" id="cora-form">
       <div class="cora-compose-line"><input id="cora-input" autocomplete="off" placeholder="Enter text" aria-label="Message Cora"><button class="cora-send" type="submit" aria-label="Send">➤</button></div>
@@ -4230,7 +4230,7 @@ button:active{transform:scale(.97)}
    const latestMatches=!!(p&&((names&&p.recipient.toLowerCase().includes(names.toLowerCase()))||v.includes(p.recipient.toLowerCase())));
    if(/^(hi|hello|hey)\b/.test(v)) return "Hello! How can I help you today?";
    if(/previous chat|history/.test(v)) return "Your chat history is available in this conversation.";
-   if(/call|speak to|human|person|advisor/.test(v)) return "I can pause this chat and show the Request a call back option. Tap it below to record a simulated request.";
+   if(/call|speak to|human|person|advisor/.test(v)) return "I can pause this chat and show the Request a call back option. Tap it below to record a preview request.";
    if(/when|how long|arrive|received|reach|clear|pending|where.*money|payment.*status|transfer|sent|left.*account/.test(v)||latestMatches){
      if(p){
        const who=p.recipient?` to ${p.recipient}`:'';
