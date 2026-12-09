@@ -1068,7 +1068,7 @@ document.getElementById("notification-detail-back").addEventListener("click",()=
 
 });
 
-document.getElementById("open-notifications").addEventListener("click",openNotifications);
+document.getElementById("open-notifications").addEventListener("click",event=>{ event.stopPropagation(); openNotifications(); });
 
 document.getElementById("close-notifications").addEventListener("click",closeNotifications);
 
@@ -2735,9 +2735,10 @@ document.addEventListener("DOMContentLoaded", function () {
   panel.querySelector(".demo-transactions-close")
     .addEventListener("click", closeTransactions);
 
-  /* Tapping anywhere on the top pill opens transactions */
-  headerPill.addEventListener("click", function () {
-    openTransactions();
+  /* Keep header actions separate; transaction history lives in Payments. */
+  headerPill.addEventListener("click", function (event) {
+    if(event.target.closest("#open-notifications")) return;
+    if(event.target.closest('[data-message="Search"]')) return;
   });
 
   /* Close with Escape */
@@ -3756,7 +3757,7 @@ button:active{transform:scale(.97)}
         <span class="right"><strong>−${money(item.amount)}</strong></span>
       </div>`).join('');
     openPage('transactions',`
-      ${header('Payment history')}
+      ${header('Recent transactions & payment history')}
       <div class="premium-card">
         <span class="premium-badge">PAYMENT ACTIVITY</span>
         ${rows||'<div class="premium-empty">No payments yet.<br>Complete a payment to see it here.</div>'}
