@@ -347,6 +347,7 @@ footer{padding:15px 20px 110px;text-align:center;font-size:10px;color:var(--mute
 .editor-account-heading h3{margin:0}
 
 .delete-account{border:1px solid #e3dce8;border-radius:8px;background:#fff;color:#7c2745;padding:7px 10px;font-size:12px}
+.clear-account-balance{margin:7px 0 12px;border:1px solid #ded4e8;border-radius:9px;background:#fff;color:var(--purple);padding:8px 12px;font-size:13px;font-weight:650}
 
 .add-demo-account{width:100%;margin-top:15px;padding:11px;border:1px dashed var(--purple);border-radius:10px;background:#fff;color:var(--purple);font-weight:650}
 
@@ -1304,6 +1305,7 @@ function renderEditorAccounts(){
       <label for="edit-balance-${index}">Displayed balance (£)</label>
 
       <input id="edit-balance-${index}" data-field="balance" inputmode="decimal" placeholder="125,000.00" value="${escapeHTML(account.balance)}">
+      <button type="button" class="clear-account-balance" data-clear-balance="${index}">Clear balance · Set to £0.00</button>
 
     </div>`).join("");
 
@@ -1390,6 +1392,17 @@ document.getElementById("add-demo-account").addEventListener("click",()=>{
 });
 
 editorAccounts.addEventListener("click",event=>{
+  const clearButton=event.target.closest("[data-clear-balance]");
+  if(clearButton){
+    const row=clearButton.closest(".editor-account");
+    const balanceInput=row?.querySelector('[data-field="balance"]');
+    if(balanceInput){
+      balanceInput.value="0.00";
+      balanceInput.dispatchEvent(new Event("input",{bubbles:true}));
+      showToast("Displayed balance set to £0.00. Save changes to apply.");
+    }
+    return;
+  }
 
   const button=event.target.closest("[data-delete-account]");
 
