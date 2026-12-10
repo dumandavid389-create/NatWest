@@ -3126,41 +3126,61 @@ document.addEventListener("DOMContentLoaded", function () {
     if (name === "Notification preferences") {
       const button = document.createElement("button");
       button.textContent = "Enable preview push notifications";
-      button.addEventListener("click", () => {
+      button.addEventListener("click", async () => {
+        const status = document.getElementById("profileDetailText");
         button.disabled = true;
-        button.textContent = "Checking notification support…";
-        window.OneSignalDeferred = window.OneSignalDeferred || [];
-        window.OneSignalDeferred.push(async function (OneSignal) {
-          try {
-            if (!OneSignal.Notifications.isPushSupported()) {
-              document.getElementById("profileDetailText").textContent =
-                "Push notifications are not supported in this browser context. On iPhone, install this website using Add to Home Screen, then open it from its Home Screen icon (iOS 16.4 or later).";
+        button.textContent = "Connecting to OneSignal…";
+        status.textContent = "Checking whether the OneSignal service has loaded.";
+        let finished = false;
+        const timeout = setTimeout(() => {
+          if (finished) return;
+          finished = true;
+          status.textContent = "OneSignal did not finish loading. This is a website integration issue, not a problem with your iPhone permission. Please refresh the page and try again later.";
+          button.disabled = false;
+          button.textContent = "Retry notification setup";
+        }, 12000);
+        try {
+          window.OneSignalDeferred = window.OneSignalDeferred || [];
+          window.OneSignalDeferred.push(async function (OneSignal) {
+            if (finished) return;
+            try {
+              status.textContent = "OneSignal loaded. Checking push support…";
+              if (!OneSignal.Notifications.isPushSupported()) {
+                status.textContent = "Push is not supported in this browser session. On iPhone, use iOS 16.4 or later and open the installed Home Screen app.";
+                button.disabled = false;
+                button.textContent = "Check again";
+              } else {
+                await OneSignal.Notifications.requestPermission();
+                if (OneSignal.Notifications.permission) {
+                  await OneSignal.User.PushSubscription.optIn();
+                  const optedIn = !!OneSignal.User.PushSubscription.optedIn;
+                  status.textContent = optedIn
+                    ? "Preview push notifications are enabled on this device."
+                    : "Permission is allowed, but OneSignal has not confirmed the device subscription yet.";
+                  button.textContent = optedIn ? "Notifications enabled" : "Retry subscription";
+                  button.disabled = optedIn;
+                } else {
+                  status.textContent = "Notification permission was not granted. Check iPhone Settings for this Home Screen app.";
+                  button.disabled = false;
+                  button.textContent = "Try again";
+                }
+              }
+            } catch (error) {
+              status.textContent = "OneSignal error: " + (error && error.message ? error.message : "unknown error");
               button.disabled = false;
-              button.textContent = "Try again";
-              return;
+              button.textContent = "Retry notification setup";
+            } finally {
+              finished = true;
+              clearTimeout(timeout);
             }
-            await OneSignal.Notifications.requestPermission();
-            if (OneSignal.Notifications.permission) {
-              await OneSignal.User.PushSubscription.optIn();
-              document.getElementById("profileDetailText").textContent =
-                OneSignal.User.PushSubscription.optedIn
-                  ? "Preview push notifications are enabled on this device."
-                  : "Permission was granted, but OneSignal has not confirmed an active push subscription yet. Close and reopen the Home Screen app, then try again.";
-              button.textContent = OneSignal.User.PushSubscription.optedIn ? "Notifications enabled" : "Try again";
-              button.disabled = !!OneSignal.User.PushSubscription.optedIn;
-            } else {
-              document.getElementById("profileDetailText").textContent =
-                "Notification permission was not granted. Check iPhone Settings for this Home Screen app and allow notifications.";
-              button.disabled = false;
-              button.textContent = "Try again";
-            }
-          } catch (error) {
-            document.getElementById("profileDetailText").textContent =
-              "OneSignal could not complete setup: " + (error && error.message ? error.message : "unknown error");
-            button.disabled = false;
-            button.textContent = "Try again";
-          }
-        });
+          });
+        } catch (error) {
+          finished = true;
+          clearTimeout(timeout);
+          status.textContent = "Could not start OneSignal: " + (error && error.message ? error.message : "unknown error");
+          button.disabled = false;
+          button.textContent = "Retry notification setup";
+        }
       });
       actions.appendChild(button);
     }
