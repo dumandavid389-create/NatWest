@@ -3123,6 +3123,47 @@ document.addEventListener("DOMContentLoaded", function () {
     const actions = document.getElementById("profileDetailActions");
     actions.innerHTML = "";
 
+    if (name === "Notification preferences") {
+      const button = document.createElement("button");
+      button.textContent = "Enable preview push notifications";
+      button.addEventListener("click", () => {
+        button.disabled = true;
+        button.textContent = "Checking notification support…";
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        window.OneSignalDeferred.push(async function (OneSignal) {
+          try {
+            if (!OneSignal.Notifications.isPushSupported()) {
+              document.getElementById("profileDetailText").textContent =
+                "Push notifications are not supported in this browser context. On iPhone, install this website using Add to Home Screen, then open it from its Home Screen icon (iOS 16.4 or later).";
+              button.disabled = false;
+              button.textContent = "Try again";
+              return;
+            }
+            await OneSignal.Notifications.requestPermission();
+            if (OneSignal.Notifications.permission) {
+              await OneSignal.User.PushSubscription.optIn();
+              document.getElementById("profileDetailText").textContent =
+                OneSignal.User.PushSubscription.optedIn
+                  ? "Preview push notifications are enabled on this device."
+                  : "Permission was granted, but OneSignal has not confirmed an active push subscription yet. Close and reopen the Home Screen app, then try again.";
+              button.textContent = OneSignal.User.PushSubscription.optedIn ? "Notifications enabled" : "Try again";
+              button.disabled = !!OneSignal.User.PushSubscription.optedIn;
+            } else {
+              document.getElementById("profileDetailText").textContent =
+                "Notification permission was not granted. Check iPhone Settings for this Home Screen app and allow notifications.";
+              button.disabled = false;
+              button.textContent = "Try again";
+            }
+          } catch (error) {
+            document.getElementById("profileDetailText").textContent =
+              "OneSignal could not complete setup: " + (error && error.message ? error.message : "unknown error");
+            button.disabled = false;
+            button.textContent = "Try again";
+          }
+        });
+      });
+      actions.appendChild(button);
+    }
     if (link) {
       const button = document.createElement("button");
       button.textContent = "Visit NatWest website ↗";
