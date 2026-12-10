@@ -11,6 +11,7 @@
 <meta name="theme-color" content="#f2f1f7">
 
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="/NatWest/manifest.webmanifest">
 
 <title>NatWest Banking</title>
 
@@ -4287,6 +4288,20 @@ document.addEventListener('input', function (event) {
   let cursor = before + (before > 2 ? 1 : 0) + (before > 4 ? 1 : 0);
   field.setSelectionRange(Math.min(cursor,formatted.length),Math.min(cursor,formatted.length));
 });
+</script>
+
+
+<!-- OneSignal Web Push: notifications for the NatWest preview app -->
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function (OneSignal) {
+    await OneSignal.init({
+      appId: "f64324c3-41d9-4842-859a-cdfa7237e1ee",
+      serviceWorkerPath: "/NatWest/OneSignalSDKWorker.js",
+      serviceWorkerParam: { scope: "/NatWest/" }
+    });
+  });
 </script>
 
 </body>
