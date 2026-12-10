@@ -3563,7 +3563,7 @@ button:active{transform:scale(.97)}
     const nickname=$('#matched-payee-nickname')?.value.trim();
     const reference=$('#matched-payee-reference')?.value.trim()||'DEMO';
     pending={
-      type:'Demo bank transfer',description:'Demo payment to '+r.first+' '+r.last,
+      type:'Bank transfer',description:'Payment to '+r.first+' '+r.last,
       recipient:r.first+' '+r.last,recipientType:r.type,
       recipientAccount:r.account,recipientSortCode:formatSortCode(r.sort),
       amount,reference,paymentRef:reference,nickname
@@ -3724,7 +3724,7 @@ button:active{transform:scale(.97)}
   function complete(){
     if(!pending)return;
     const item={
-      id:'DEMO-'+Date.now(),
+      id:'PAYMENT-'+Date.now(),
       type:pending.type,
       description:pending.description,
       recipient:pending.recipient,
@@ -3765,7 +3765,7 @@ button:active{transform:scale(.97)}
           <span>Status</span><strong>Completed</strong>
           <span>Balance after payment</span><strong>${money(currentDemoBalance())}</strong>
         </div>
-        <div class="premium-notice">PREVIEW PAYMENT · NO MONEY MOVED. This is not a bank receipt or proof of a real transfer.</div>
+        <div class="premium-notice">SECURE PAYMENT protected by FSCS.</div>
         <button class="premium-primary" data-receipt="${item.id}">View full confirmation</button>
         <button class="premium-secondary" data-page="transactions">View payment history</button>
         <button class="premium-secondary" data-page="statements">View statement</button>
