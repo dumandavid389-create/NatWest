@@ -1166,6 +1166,10 @@ try{
 }catch(error){console.warn("Saved demo wallet details could not be restored.",error)}
 if(!Number.isFinite(window.__savedDemoOpeningBalance))window.__savedDemoOpeningBalance=1200;
 
+// Apply the restored name to the greeting immediately on page load.
+const restoredGreeting=document.getElementById("dashboard-greeting");
+if(restoredGreeting)restoredGreeting.textContent="Good morning, "+dashboardName;
+
 function persistDashboardState(openingBalance){
   try{
     const state={
