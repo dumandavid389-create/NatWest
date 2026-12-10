@@ -1,0 +1,18 @@
+{
+  "id": "/NatWest/",
+  "name": "NatWest Preview",
+  "short_name": "NatWest",
+  "description": "Preview banking app",
+  "start_url": "/NatWest/",
+  "scope": "/NatWest/",
+  "display": "standalone",
+  "background_color": "#f2f1f7",
+  "theme_color": "#f2f1f7",
+  "icons": [
+    {
+      "src": "/NatWest/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
