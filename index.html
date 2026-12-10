@@ -3396,8 +3396,14 @@ button:active{transform:scale(.97)}
     if(accounts[0])accounts[0].balance=currentDemoBalance().toFixed(2);
     if(typeof persistDashboardState==='function')persistDashboardState(openingDemoBalance);
     if(typeof renderAccounts==='function')renderAccounts();
-    notify(item.type==='Transfer'?'Transfer confirmation':'Payment confirmation',
-      item.description+' · '+money(item.amount),money(item.amount));
+    const isTransfer=['Transfer','Bank transfer'].includes(item.type);
+    const accountDigits=String(accounts[0]?.number||'').replace(/\D/g,'');
+    const accountEnding=accountDigits.slice(-4);
+    const notificationMessage=isTransfer
+      ? 'Preview: '+money(item.amount)+' payment sent to '+(item.recipient||'recipient')+' from account ending '+(accountEnding||'unavailable')+'.'
+      : item.description+' · '+money(item.amount);
+    notify(isTransfer?'Preview payment sent':'Payment confirmation',
+      notificationMessage,money(item.amount));
     const completedPayments=activity.filter(entry=>!entry.isSimulated&&entry.status==='Completed').length;
     if(completedPayments>0&&completedPayments%2===0)addSampleSpend();
   }
