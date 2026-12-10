@@ -3383,7 +3383,7 @@ button:active{transform:scale(.97)}
       type:'Preview card activity',description:choice.name+' · '+choice.icon,
       recipient:choice.name,amount,reference:'SAMPLE',paymentRef:'SIMULATED',
       date:new Date().toISOString(),
-      status:'PREVIEW · GENERATED',isSimulated:true
+      status:'PENDING TRANSACTION',isSimulated:true
     });
     save();
     if(accounts[0])accounts[0].balance=currentDemoBalance().toFixed(2);
@@ -3800,14 +3800,14 @@ button:active{transform:scale(.97)}
         <span style="min-width:0;flex:1">
           <strong>${escapeHTML(item.description)}</strong>
           <small>${new Date(item.date).toLocaleString('en-GB')} · ${escapeHTML(item.status)}</small>
-          ${item.isSimulated?'<small style="display:inline-block;margin-top:5px;padding:4px 7px;border-radius:5px;background:#fff2d8;color:#805000;font-weight:800;letter-spacing:.3px">PREVIEW ACTIVITY · GENERATED EXAMPLE</small>':`<small>${escapeHTML(item.id)}</small><button class="premium-link" data-receipt="${escapeHTML(item.id)}" style="margin-top:7px">View payment confirmation　›</button>`}
+          ${item.isSimulated?'<small style="display:inline-block;margin-top:5px;padding:4px 7px;border-radius:5px;background:#fff2d8;color:#805000;font-weight:800;letter-spacing:.3px">CARD PAYMENT ENDING 3040</small>':`<small>${escapeHTML(item.id)}</small><button class="premium-link" data-receipt="${escapeHTML(item.id)}" style="margin-top:7px">View payment confirmation　›</button>`}
         </span>
         <span class="right"><strong>−${money(item.amount)}</strong></span>
       </div>`).join('');
     openPage('transactions',`
       ${header('Recent transactions & payment history')}
       <div class="premium-card">
-        <span class="premium-badge">PREVIEW PAYMENT ACTIVITY</span><div class="premium-notice">Preview ledger. Generated merchant and cash-machine entries are illustrative and are not real transactions.</div>
+        <span class="premium-badge">PAYMENT ACTIVITY</span><div class="premium-notice">Your recent account activity, including card payments, cash withdrawals and other transactions..</div>
         ${rows||'<div class="premium-empty">No payments yet.<br>Complete a payment to see it here.</div>'}
       </div>
       <button class="premium-primary" data-page="payments">Make another payment</button>
