@@ -4334,14 +4334,30 @@ document.addEventListener('input', function (event) {
 <!-- OneSignal Web Push: notifications for the NatWest preview app -->
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function (OneSignal) {
-    await OneSignal.init({
-      appId: "f64324c3-41d9-4842-859a-cdfa7237e1ee",
-      serviceWorkerPath: "/NatWest/OneSignalSDKWorker.js",
-      serviceWorkerParam: { scope: "/NatWest/" }
+  // Register the OneSignal worker explicitly for this GitHub Pages subpath.
+  // Then initialize the SDK only after the browser confirms the registration.
+  (function () {
+    const workerPath = "/NatWest/OneSignalSDKWorker.js";
+    const workerScope = "/NatWest/";
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function (OneSignal) {
+      try {
+        if (!("serviceWorker" in navigator)) {
+          throw new Error("This browser does not support service workers.");
+        }
+        await navigator.serviceWorker.register(workerPath, { scope: workerScope });
+        await navigator.serviceWorker.ready;
+        await OneSignal.init({
+          appId: "f64324c3-41d9-4842-859a-cdfa7237e1ee",
+          serviceWorkerPath: workerPath,
+          serviceWorkerParam: { scope: workerScope }
+        });
+        console.info("[OneSignal] Initialized; worker scope:", workerScope);
+      } catch (error) {
+        console.error("[OneSignal] Setup failed:", error);
+      }
     });
-  });
+  })();
 </script>
 
 </body>
