@@ -3125,61 +3125,63 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (name === "Notification preferences") {
       const button = document.createElement("button");
-      button.textContent = "Enable preview push notifications";
+      button.textContent = "Diagnose push notifications";
       button.addEventListener("click", async () => {
         const status = document.getElementById("profileDetailText");
         button.disabled = true;
-        button.textContent = "Connecting to OneSignal…";
-        status.textContent = "Checking whether the OneSignal service has loaded.";
-        let finished = false;
-        const timeout = setTimeout(() => {
-          if (finished) return;
-          finished = true;
-          status.textContent = "OneSignal did not finish loading. This is a website integration issue, not a problem with your iPhone permission. Please refresh the page and try again later.";
-          button.disabled = false;
-          button.textContent = "Retry notification setup";
-        }, 12000);
+        button.textContent = "Running diagnostics…";
+        status.textContent = "Checking page, SDK script and service worker…";
         try {
-          window.OneSignalDeferred = window.OneSignalDeferred || [];
-          window.OneSignalDeferred.push(async function (OneSignal) {
-            if (finished) return;
-            try {
-              status.textContent = "OneSignal loaded. Checking push support…";
-              if (!OneSignal.Notifications.isPushSupported()) {
-                status.textContent = "Push is not supported in this browser session. On iPhone, use iOS 16.4 or later and open the installed Home Screen app.";
-                button.disabled = false;
-                button.textContent = "Check again";
-              } else {
-                await OneSignal.Notifications.requestPermission();
-                if (OneSignal.Notifications.permission) {
+          const secure = window.isSecureContext;
+          const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+          const swSupported = "serviceWorker" in navigator;
+          let registration = null;
+          if (swSupported) {
+            try { registration = await navigator.serviceWorker.getRegistration("/NatWest/"); } catch (e) {}
+          }
+          const sdkScript = document.querySelector('script[src*="OneSignalSDK.page.js"]');
+          const sdkLoaded = !!(window.OneSignal && window.OneSignal.init);
+          const permission = ("Notification" in window) ? Notification.permission : "unsupported";
+          const details = [
+            "Secure context: " + (secure ? "yes" : "no"),
+            "Home Screen app: " + (standalone ? "yes" : "no"),
+            "Service worker API: " + (swSupported ? "yes" : "no"),
+            "OneSignal script element: " + (sdkScript ? "present" : "missing"),
+            "OneSignal SDK global: " + (sdkLoaded ? "loaded" : "not available"),
+            "Notification permission: " + permission,
+            "Service worker registered for /NatWest/: " + (registration ? "yes (" + registration.active?.scriptURL + ")" : "no")
+          ];
+          status.textContent = details.join("\n");
+          if (sdkLoaded) {
+            window.OneSignalDeferred = window.OneSignalDeferred || [];
+            window.OneSignalDeferred.push(async function (OneSignal) {
+              try {
+                await OneSignal.init({
+                  appId: "f64324c3-41d9-4842-859a-cdfa7237e1ee",
+                  serviceWorkerPath: "/NatWest/OneSignalSDKWorker.js",
+                  serviceWorkerParam: { scope: "/NatWest/" }
+                });
+                if (OneSignal.Notifications.isPushSupported() && Notification.permission === "granted") {
                   await OneSignal.User.PushSubscription.optIn();
-                  const optedIn = !!OneSignal.User.PushSubscription.optedIn;
-                  status.textContent = optedIn
-                    ? "Preview push notifications are enabled on this device."
-                    : "Permission is allowed, but OneSignal has not confirmed the device subscription yet.";
-                  button.textContent = optedIn ? "Notifications enabled" : "Retry subscription";
-                  button.disabled = optedIn;
-                } else {
-                  status.textContent = "Notification permission was not granted. Check iPhone Settings for this Home Screen app.";
-                  button.disabled = false;
-                  button.textContent = "Try again";
                 }
+                status.textContent += "\n\nOneSignal init: completed.";
+                button.textContent = "Check subscription";
+                button.disabled = false;
+              } catch (error) {
+                status.textContent += "\n\nOneSignal init error: " + (error?.message || String(error));
+                button.textContent = "Retry diagnostics";
+                button.disabled = false;
               }
-            } catch (error) {
-              status.textContent = "OneSignal error: " + (error && error.message ? error.message : "unknown error");
-              button.disabled = false;
-              button.textContent = "Retry notification setup";
-            } finally {
-              finished = true;
-              clearTimeout(timeout);
-            }
-          });
+            });
+          } else {
+            status.textContent += "\n\nThe SDK global is missing. This points to the SDK script failing to load or the browser environment not supporting it.";
+            button.textContent = "Run diagnostics again";
+            button.disabled = false;
+          }
         } catch (error) {
-          finished = true;
-          clearTimeout(timeout);
-          status.textContent = "Could not start OneSignal: " + (error && error.message ? error.message : "unknown error");
+          status.textContent = "Diagnostic error: " + (error?.message || String(error));
+          button.textContent = "Retry diagnostics";
           button.disabled = false;
-          button.textContent = "Retry notification setup";
         }
       });
       actions.appendChild(button);
