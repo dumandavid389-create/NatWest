@@ -3130,54 +3130,31 @@ document.addEventListener("DOMContentLoaded", function () {
         const status = document.getElementById("profileDetailText");
         button.disabled = true;
         button.textContent = "Running diagnostics…";
-        status.textContent = "Checking page, SDK script and service worker…";
         try {
-          const secure = window.isSecureContext;
           const standalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
           const swSupported = "serviceWorker" in navigator;
           let registration = null;
+          let swError = "";
           if (swSupported) {
-            try { registration = await navigator.serviceWorker.getRegistration("/NatWest/"); } catch (e) {}
+            try { registration = await navigator.serviceWorker.getRegistration("/NatWest/"); }
+            catch (e) { swError = e.message || String(e); }
           }
           const sdkScript = document.querySelector('script[src*="OneSignalSDK.page.js"]');
           const sdkLoaded = !!(window.OneSignal && window.OneSignal.init);
           const permission = ("Notification" in window) ? Notification.permission : "unsupported";
           const details = [
-            "Secure context: " + (secure ? "yes" : "no"),
             "Home Screen app: " + (standalone ? "yes" : "no"),
+            "Secure HTTPS: " + (window.isSecureContext ? "yes" : "no"),
             "Service worker API: " + (swSupported ? "yes" : "no"),
-            "OneSignal script element: " + (sdkScript ? "present" : "missing"),
+            "OneSignal script tag: " + (sdkScript ? "present" : "missing"),
             "OneSignal SDK global: " + (sdkLoaded ? "loaded" : "not available"),
             "Notification permission: " + permission,
-            "Service worker registered for /NatWest/: " + (registration ? "yes (" + registration.active?.scriptURL + ")" : "no")
-          ];
+            "Service worker at /NatWest/: " + (registration ? "registered" : "not registered"),
+            swError ? "Service worker error: " + swError : ""
+          ].filter(Boolean);
           status.textContent = details.join("\n");
-          if (sdkLoaded) {
-            window.OneSignalDeferred = window.OneSignalDeferred || [];
-            window.OneSignalDeferred.push(async function (OneSignal) {
-              try {
-                await OneSignal.init({
-                  appId: "f64324c3-41d9-4842-859a-cdfa7237e1ee",
-                  serviceWorkerPath: "/NatWest/OneSignalSDKWorker.js",
-                  serviceWorkerParam: { scope: "/NatWest/" }
-                });
-                if (OneSignal.Notifications.isPushSupported() && Notification.permission === "granted") {
-                  await OneSignal.User.PushSubscription.optIn();
-                }
-                status.textContent += "\n\nOneSignal init: completed.";
-                button.textContent = "Check subscription";
-                button.disabled = false;
-              } catch (error) {
-                status.textContent += "\n\nOneSignal init error: " + (error?.message || String(error));
-                button.textContent = "Retry diagnostics";
-                button.disabled = false;
-              }
-            });
-          } else {
-            status.textContent += "\n\nThe SDK global is missing. This points to the SDK script failing to load or the browser environment not supporting it.";
-            button.textContent = "Run diagnostics again";
-            button.disabled = false;
-          }
+          button.textContent = "Run diagnostics again";
+          button.disabled = false;
         } catch (error) {
           status.textContent = "Diagnostic error: " + (error?.message || String(error));
           button.textContent = "Retry diagnostics";
